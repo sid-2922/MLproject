@@ -8,7 +8,6 @@ from sklearn.impute import SimpleImputer
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import OneHotEncoder, StandardScaler
 
-import src
 from src.utils import save_object
 from src.exception import CustomException     
 from src.logger import logging
@@ -74,7 +73,7 @@ class DataTransformation:
             preprocessing_obj = self.get_data_transformer_object()
 
             target_column_name = 'math score'
-            numerical_columns = ['math score', 'reading score', 'writing score']
+            numerical_columns = ['reading score', 'writing score']
 
             input_feature_train_df = train_df.drop(columns=[target_column_name])
             target_feature_train_df = train_df[target_column_name]

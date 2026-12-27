@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="color-scheme" content="light">
+    <title>Math Score Predictor</title>
+    <style>
+        :root {
+            --page: #f3f6fa;
+            --surface: #ffffff;
+            --ink: #152439;
+            --muted: #596b80;
+            --line: #dce4ed;
+            --blue: #2458d3;
+            --blue-dark: #1743ae;
+            --soft: #edf2fd;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            background: var(--page);
+            color: var(--ink);
+            font-family: "Segoe UI", Arial, sans-serif;
+            font-size: 15px;
+            line-height: 1.5;
+        }
+
+        .topbar {
+            background: var(--surface);
+            border-bottom: 1px solid var(--line);
+        }
+
+        .topbar-inner {
+            max-width: 1120px;
+            margin: 0 auto;
+            padding: 17px 28px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-weight: 700;
+            letter-spacing: -0.3px;
+        }
+
+        .brand-mark {
+            display: grid;
+            place-items: center;
+            width: 35px;
+            height: 35px;
+            border-radius: 10px;
+            background: var(--blue);
+            color: white;
+            font-family: Georgia, serif;
+            font-size: 24px;
+        }
+
+        main {
+            max-width: 1120px;
+            margin: 0 auto;
+            padding: 42px 28px 52px;
+        }
+
+        .intro {
+            max-width: 690px;
+            margin-bottom: 28px;
+        }
+
+        h1, h2, p { margin: 0; }
+        h1 {
+            font-size: clamp(30px, 4vw, 43px);
+            font-weight: 750;
+            letter-spacing: -1.8px;
+            line-height: 1.12;
+        }
+
+        .intro p {
+            margin-top: 12px;
+            color: var(--muted);
+            font-size: 16px;
+        }
+
+        .workspace {
+            display: grid;
+            grid-template-columns: minmax(0, 1.75fr) minmax(245px, 1fr);
+            gap: 24px;
+            align-items: start;
+        }
+
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--line);
+            border-radius: 18px;
+            box-shadow: 0 7px 26px rgba(23, 42, 74, .05);
+        }
+
+        .form-card { padding: 28px; }
+        h2 { font-size: 20px; letter-spacing: -0.45px; line-height: 1.3; }
+
+        fieldset {
+            padding: 0;
+            border: 0;
+            margin: 26px 0 0;
+            min-width: 0;
+        }
+
+        legend {
+            width: 100%;
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--muted);
+            padding: 0 0 10px;
+            margin-bottom: 18px;
+            border-bottom: 1px solid var(--line);
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 20px 18px;
+        }
+
+        .field { min-width: 0; }
+        .wide { grid-column: 1 / -1; }
+
+        label {
+            display: block;
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 7px;
+        }
+
+        input, select {
+            width: 100%;
+            min-width: 0;
+            height: 46px;
+            border: 1px solid #c7d2df;
+            border-radius: 9px;
+            padding: 0 12px;
+            background: white;
+            color: var(--ink);
+            font: inherit;
+        }
+
+        select { padding-right: 8px; }
+        input::placeholder { color: #7a899b; }
+        select:invalid { color: var(--muted); }
+        select option { color: var(--ink); }
+
+        input:focus, select:focus {
+            outline: 3px solid #dbe7ff;
+            border-color: var(--blue);
+        }
+
+        .hint {
+            display: block;
+            margin-top: 5px;
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        button {
+            display: inline-flex;
+            width: 100%;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 28px;
+            padding: 13px 18px;
+            min-height: 49px;
+            border: 0;
+            border-radius: 10px;
+            font: inherit;
+            font-weight: 700;
+            color: white;
+            background: var(--blue);
+            cursor: pointer;
+            transition: background .15s ease;
+        }
+
+        button:hover { background: var(--blue-dark); }
+        button:focus-visible { outline: 3px solid #9bb8ff; outline-offset: 3px; }
+
+        .result-card {
+            overflow: hidden;
+        }
+
+        .result-head {
+            padding: 24px 24px 22px;
+            background: #172b4a;
+            color: white;
+        }
+
+        .result-head p {
+            color: #c5d3e7;
+            font-size: 13px;
+            margin-top: 6px;
+        }
+
+        .result-body { padding: 26px 24px; }
+
+        .score {
+            min-height: 124px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            border-radius: 14px;
+            background: var(--soft);
+            text-align: center;
+        }
+
+        .score-value {
+            font-size: clamp(40px, 6vw, 57px);
+            font-weight: 750;
+            color: #204eb9;
+            letter-spacing: -2px;
+            line-height: 1.15;
+            overflow-wrap: anywhere;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .score-caption {
+            font-size: 13px;
+            color: #49618e;
+            margin-top: 5px;
+        }
+
+        .result-note {
+            margin-top: 20px;
+            color: var(--muted);
+            font-size: 14px;
+        }
+
+        .explanation {
+            font-size: 13px;
+            color: var(--muted);
+            margin-top: 19px;
+            padding-top: 17px;
+            border-top: 1px solid var(--line);
+        }
+
+        @media (max-width: 760px) {
+            .workspace { grid-template-columns: minmax(0, 1fr); }
+            main { padding: 30px 20px 36px; }
+            .topbar-inner { padding: 15px 20px; }
+            .form-card { padding: 24px; }
+        }
+
+        @media (max-width: 460px) {
+            .form-grid { grid-template-columns: minmax(0, 1fr); }
+            .wide { grid-column: auto; }
+            .form-card { padding: 20px; }
+            .result-head, .result-body { padding: 20px; }
+        }
+    </style>
+</head>
+<body>
+    <header class="topbar">
+        <div class="topbar-inner">
+            <span class="brand-mark" aria-hidden="true">x</span>
+            Math Score Predictor
+        </div>
+    </header>
+
+    <main>
+        <section class="intro">
+            <h1>Predict student math performance.</h1>
+            <p>Enter student background and assessment scores to estimate the math score using the trained regression model.</p>
+        </section>
+
+        <div class="workspace">
+            <section class="card form-card" aria-labelledby="form-heading">
+                <h2 id="form-heading">Student information</h2>
+
+                <!-- GET renders this page. POST sends the seven features to the same Flask route.
+                     Change action to your prediction endpoint if your app uses a separate POST route. -->
+                <form action="{{ request.path }}" method="POST">
+                    <fieldset>
+                        <legend>Student background</legend>
+                        <div class="form-grid">
+                            <div class="field">
+                                <label for="gender">Gender</label>
+                                <select id="gender" name="gender" required>
+                                    <option value="" disabled {% if not request.form.get('gender') %}selected{% endif %}>Select gender</option>
+                                    {% for value, label in [('female', 'Female'), ('male', 'Male')] %}
+                                    <option value="{{ value }}" {% if request.form.get('gender') == value %}selected{% endif %}>{{ label }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+
+                            <div class="field">
+                                <label for="race_ethnicity">Race / ethnicity</label>
+                                <select id="race_ethnicity" name="race_ethnicity" required>
+                                    <option value="" disabled {% if not request.form.get('race_ethnicity') %}selected{% endif %}>Select group</option>
+                                    {% for group in ['A', 'B', 'C', 'D', 'E'] %}
+                                    {% set value = 'group ' ~ group %}
+                                    <option value="{{ value }}" {% if request.form.get('race_ethnicity') == value %}selected{% endif %}>Group {{ group }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+
+                            <div class="field wide">
+                                <label for="parental_level_of_education">Parental level of education</label>
+                                <select id="parental_level_of_education" name="parental_level_of_education" required>
+                                    <option value="" disabled {% if not request.form.get('parental_level_of_education') %}selected{% endif %}>Select education level</option>
+                                    {% for value in ["some high school", "high school", "some college", "associate's degree", "bachelor's degree", "master's degree"] %}
+                                    <option value="{{ value }}" {% if request.form.get('parental_level_of_education') == value %}selected{% endif %}>{{ value|capitalize }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+
+                            <div class="field">
+                                <label for="lunch">Lunch type</label>
+                                <select id="lunch" name="lunch" required>
+                                    <option value="" disabled {% if not request.form.get('lunch') %}selected{% endif %}>Select lunch type</option>
+                                    {% for value, label in [('standard', 'Standard'), ('free/reduced', 'Free / reduced')] %}
+                                    <option value="{{ value }}" {% if request.form.get('lunch') == value %}selected{% endif %}>{{ label }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+
+                            <div class="field">
+                                <label for="test_preparation_course">Test preparation course</label>
+                                <select id="test_preparation_course" name="test_preparation_course" required>
+                                    <option value="" disabled {% if not request.form.get('test_preparation_course') %}selected{% endif %}>Select course status</option>
+                                    {% for value, label in [('none', 'None'), ('completed', 'Completed')] %}
+                                    <option value="{{ value }}" {% if request.form.get('test_preparation_course') == value %}selected{% endif %}>{{ label }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                        </div>
+                    </fieldset>
+
+                    <fieldset>
+                        <legend>Assessment scores</legend>
+                        <div class="form-grid">
+                            <div class="field">
+                                <label for="reading_score">Reading score</label>
+                                <input type="number" id="reading_score" name="reading_score"
+                                       min="0" max="100" step="1" required placeholder="e.g. 75"
+                                       aria-describedby="reading-hint"
+                                       value="{{ request.form.get('reading_score', '') }}">
+                                <small class="hint" id="reading-hint">Score from 0 to 100</small>
+                            </div>
+
+                            <div class="field">
+                                <label for="writing_score">Writing score</label>
+                                <input type="number" id="writing_score" name="writing_score"
+                                       min="0" max="100" step="1" required placeholder="e.g. 80"
+                                       aria-describedby="writing-hint"
+                                       value="{{ request.form.get('writing_score', '') }}">
+                                <small class="hint" id="writing-hint">Score from 0 to 100</small>
+                            </div>
+                        </div>
+                    </fieldset>
+
+                    <button type="submit">Predict math score <span aria-hidden="true">→</span></button>
+                </form>
+            </section>
+
+            <aside class="card result-card" aria-labelledby="result-heading" aria-live="polite">
+                <header class="result-head">
+                    <h2 id="result-heading">Prediction result</h2>
+                    <p>Estimated math score</p>
+                </header>
+                <div class="result-body">
+                    <div class="score">
+                        {% if results is defined and results is not none %}
+                            <output class="score-value">{{ '%.2f'|format(results|float) }}</output>
+                            <span class="score-caption">Predicted score</span>
+                        {% else %}
+                            <span class="score-value" aria-label="No prediction yet">—</span>
+                            <span class="score-caption">Awaiting prediction</span>
+                        {% endif %}
+                    </div>
+                    {% if results is defined and results is not none %}
+                        <p class="result-note">The estimate is based on the submitted student information.</p>
+                    {% else %}
+                        <p class="result-note">Complete all seven fields and submit the form to see your prediction here.</p>
+                    {% endif %}
+                    <p class="explanation">This is a model estimate, not an actual exam result. Use it for exploration, not to determine a student's academic opportunities.</p>
+                </div>
+            </aside>
+        </div>
+    </main>
+</body>
+</html>

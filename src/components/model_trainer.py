@@ -1,4 +1,6 @@
 import os
+import random
+import random
 import sys
 
 
@@ -45,7 +47,48 @@ class ModelTrainer:
                 "XGBoost regressor": XGBRegressor()
             }
 
-            model_report: dict = evaluate_model(models = models, X_train = X_train, y_train = y_train, X_test = X_test, y_test = y_test)
+            params = {
+                "Decision Tree Regressor": {
+                    
+                    'criterion': ['squared_error', 'absolute_error', 'poisson'],
+                    # 'splitter': ['best', 'random'],
+                    # 'max_features': ['sqrt', 'log2'],
+                },  
+        
+                "Random Forest Regressor": {
+                    'n_estimators': [8, 16, 32, 64, 128, 256]
+                },  
+        
+                "Gradient Boosting Regressor": {
+                    'learning_rate': [0.1, 0.01, 0.05, 0.001],
+                    'subsample': [0.6, 0.7, 0.75, 0.8, 0.85, 0.9],
+                    # 'criterion': ['squared_error', 'friedman_mse'],
+                    # 'max_features': ['auto', 'sqrt', 'log2'],
+                    # 'n_estimators': [8, 16, 32, 64, 128, 256]
+                },
+                "Linear Regression": {},
+                "K-Nearest Neighbors Regressor": 
+{
+                    'n_neighbors': [5, 10, 15, 20, 25, 30]
+                },
+                "XGBoost regressor":{
+                    'learning_rate': [0.1, 0.01, 0.05, 0.001],
+                    'n_estimators': [8, 16, 32, 64, 128, 256]
+                },
+                "AdaBoost Regressor": {
+                    'learning_rate': [0.1, 0.01, 0.05, 0.001],
+                    # 'loss': ['linear', 'square', 'exponential'],
+                    'n_estimators': [8, 16, 32, 64, 128, 256]
+                },
+                "CatBoost regressor": {
+                    'depth': [6, 8, 10],
+                    'learning_rate': [0.01, 0.05, 0.1],
+                    'iterations': [30, 50, 100]
+                }
+            }
+
+
+            model_report: dict = evaluate_model(models = models, X_train = X_train, y_train = y_train, X_test = X_test, y_test = y_test, params = params)
 
             best_model_score = max(sorted(model_report.values()))
             best_model_name = list(model_report.keys())[list(model_report.values()).index(best_model_score)] 
